@@ -108,6 +108,23 @@ http://brehaut.net/blog/2011/coffeescript_comprehensions
       a: c ? b : void 0
     });
 
+## post-conditional associativity
+
+    $ coffee -bce 'a if b if c'
+    if (c ? b : void 0) {
+      a;
+
+    }
+
+    $ coffee -e 'i = 0; console.log i if i%2 while 6 > i += 1'
+    6
+
+cf.
+
+    $ ruby -e 'i = 0; p i if i.odd? while 6 > i += 1'
+    1
+    3
+    5
 
 ## regex literal quirks
 
