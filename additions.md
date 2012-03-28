@@ -639,6 +639,8 @@ Basically the same as CoffeeScript's _switch-when-else_, except ours:
   - If the last expression of `case` block is `fallthrough`, it becomes a comment instead of `break`.
 - expands arrays in `case` conditions.
 
+Incidentally this is pretty similar to [Go's `switch`](http://code.google.com/p/go-wiki/wiki/Switch).
+
 `case` can be omitted. This form is handy for refactoring nested `if`s, e.g.:
 
     unless a()
