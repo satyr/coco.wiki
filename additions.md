@@ -94,7 +94,6 @@ Performs assignment only when the right-hand-side value exists.
       return go(where, when);
     });
 
-
 ## Property Access
 
 ### dot X 
@@ -734,6 +733,27 @@ Infix operators that copy enumerable properties from the right operand to left, 
 
 - `<<<` is for own properties. It gets optimized to a series of assignments if the right operand is an object literal.
 - `import` and `import all` are available as aliases. The left operand is optional for these forms, implying `this`.
+
+### exporting `export x, y`
+Creates the same name property of target expression(s) on `exports` or top-level `this`.
+
+    $ coco -bcs
+      export a, b.c
+      export
+        d: e
+        function f then g
+
+    var __out = typeof exports != 'undefined' && exports || this;
+    __out.a = a;
+    __out.c = b.c;
+    __out.d = e;
+    __out.f = f;
+    function f(){
+      return g;
+    }
+
+- Named expressions (variable, dot-identifier access, `function` declaration, `class`) are exported with those names.
+- All other expressions get all own properties exported.
 
 ### clone `^o`
 Unary `^` creates a prototypal child of the operand.
