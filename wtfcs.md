@@ -41,6 +41,22 @@ cf.
 
 http://brehaut.net/blog/2011/coffeescript_comprehensions
 
+## (un)safe loops
+
+    $ coffee -e 'console.log i for i in [3..1]'
+    3
+    2
+    1
+
+    $ coffee -e 'console.log i for i in [3..1] by 1'
+    
+    $ coffee -e 'console.log i for i in [3..1] by (1)'
+    3
+    4
+    5
+    6
+    ...
+
 ## object literal quirks
 
     $ coffee -e '{"#{k}": v}'
