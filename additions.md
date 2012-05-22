@@ -993,7 +993,7 @@ ref. <https://github.com/jashkenas/coffee-script/issues/885>
     });
 
 ### implicit array `a = then b; c` <a name="implicit_array" href="#implicit_array">_</a>
-`:`/`=`/`:=`/`<<<`/`<<<<`/`return`/`throw` can take a block on the right, which becomes an array when it contains multiple items.
+Some operators (`:` `=` `:=` `<<<` `<<<<` `return` `throw` `!` `~` `delete` `typeof`) can take a block on the right, which becomes an array when it contains multiple items.
 
     $ coco -bcs
       list =
