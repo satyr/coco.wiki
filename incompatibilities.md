@@ -5,6 +5,7 @@
 - Nested comprehensions return flattened results.
 - Within non-triple-quoted strings (`''`/`""`), indentations after newlines are ignored altogether.
 - `do` does not specialcase function literals. Use `let` instead.
+- `\` does not introduce a pseudo block. It simply cancels following whitespaces.
 
 ## keyword
 - The roles of `in` and `of` have been swapped to keep the JS semantics.
