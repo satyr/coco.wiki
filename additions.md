@@ -67,13 +67,18 @@ Performs destructuring into an object's properties.
     x.a = y.a, x.b = y.b;
 
 ### named destructuring `({p, q}: o) ->`
-You can provide a name to each destructuring, which will be used for the caching variable instead of a temporary `_ref`.
+You can provide a name to a destructuring pattern, which will be used for the intermediate variable instead of a temporary `_ref`.
 
-    $ coco -bce '({p, q}: o) ->'
-    (function(o){
+    $ coco -bcs
+      ([p, q]: a) ->
+      {{x}:b, [y]:c} = o  # short for {b: {x}:b, c: [y]:c}
+
+    var b, x, c, y;
+    (function(a){
       var p, q;
-      p = o.p, q = o.q;
+      p = a[0], q = a[1];
     });
+    b = o.b, x = b.x, c = o.c, y = c[0];
 
 ### soak assign `a? = b`
 Performs assignment only when the right-hand-side value exists.
@@ -709,6 +714,19 @@ Each `that` in those blocks implicitly refers to the condition value.
 
 The syntax is backward from JS to disambiguate from the implicit object literal.
 
+Labeling a function (literal, IIFE sugar, or backcall) gives it a name instead of creating a useless block.
+
+    $ coco -bcs
+      :f ->
+        :g let
+           <-:h f
+
+    (function f(){
+      return (function g(){
+        return f(function h(){});
+      }.call(this));
+    });
+
 
 ## Operator
 
@@ -946,16 +964,32 @@ ref. <https://github.com/jashkenas/coffee-script/issues/885>
 ### accessor properties `x:~ ->`
 
     $ coco -bcs
-      key:~ (@value) ->        # setter if the function has one argument
-      key:~          -> @value # getter if none
+      a:~ (@a) ->     # setter if the function has one argument
+      b:~      -> @b  # getter if none
+      c:~  # indent and line them up to define both
+        -> @c
+        (@c) ->
+      # uses `Object.defineProperty` when imported 
+      import x:~ ->
 
     ({
-      set key(value){
-        this.value = value;
+      set a(a){
+        this.a = a;
       },
-      get key(){
-        return this.value;
+      get b(){
+        return this.b;
+      },
+      get c(){
+        return this.c;
+      },
+      set c(c){
+        this.c = c;
       }
+    });
+    Object.defineProperty(this, 'x', {
+      get: function(){},
+      configurable: true,
+      enumerable: true
     });
 
 ### implicit array `a = then b; c` <a name="implicit_array" href="#implicit_array">_</a>
