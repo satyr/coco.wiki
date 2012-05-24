@@ -106,13 +106,12 @@ case \Fri \Sat
 case \Sun then go church
 default go work
 </pre></td></tr><tr><td><pre>
-(->
+do (page = document.getElementById 'page') ->
   if match = /\d+/.exec location.hash
-    @value = match[0]
-    @focus()
+    page.value = match[0]
+    do page.focus
   else
-    @disabled = yes
-).call document.getElementById 'page'
+    page.disabled = yes
 </pre></td><td><pre>
 with document.getElementById \page
   if /\d+/exec location.hash
