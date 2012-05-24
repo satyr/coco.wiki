@@ -108,7 +108,7 @@ default go work
 </pre></td></tr><tr><td><pre>
 (->
   if match = /\d+/.exec location.hash
-    @value = match.0
+    @value = match[0]
     @focus()
   else
     @disabled = yes
