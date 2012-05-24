@@ -106,6 +106,21 @@ case \Fri \Sat
 case \Sun then go church
 default go work
 </pre></td></tr><tr><td><pre>
+(->
+  if match = /\d+/.exec location.hash
+    @value = match.0
+    @focus()
+  else
+    @disabled = yes
+).call document.getElementById 'page'
+</pre></td><td><pre>
+with document.getElementById \page
+  if /\d+/exec location.hash
+    @value = that.0
+    @focus!
+  else
+    @disabled = true
+</pre></td></tr><tr><td><pre>
 ###
  * Released under the MIT License
  ###
