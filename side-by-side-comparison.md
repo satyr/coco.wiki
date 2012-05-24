@@ -39,8 +39,7 @@ mixin = (...objects) ->
   this
 </pre></td></tr><tr><td><pre>
 for filename, index in ['head', 'body', 'tail']
-  do (filename, index) =>
-    timestamp = new Date
+  do (filename, index, timestamp = new Date) =>
     fs.readFile filename, (err, contents) =>
       @compile filename, index, contents, timestamp
 </pre></td><td><pre>
