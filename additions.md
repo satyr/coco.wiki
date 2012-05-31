@@ -476,7 +476,7 @@ In short,
 
     class C extends P
       -> /* constructor */
-      {'property'}
+      {'properties'}
       ...
 
 desugars roughly to
@@ -486,7 +486,7 @@ desugars roughly to
         /* constructor */
       C.displayName = 'C'
       with {prototype} = constructor = C extends superclass = P
-        prototype import {'property'}
+        prototype import {'properties'}
         ...
       C
 
@@ -495,6 +495,8 @@ The constructor:
 - receives `displayName` property, useful for debugging, reflection etc.
 - can be _bound_ using `~>` to be `new`-free, like native `Array` which works with or without `new`.
 - is accessible as `constructor` (or [`..`](#constructor)).
+
+Prototype properties can be defined as top-level object literals. This form is special in that `super` below `methodName: ->` points to `superclass.prototype.methodName` rather than `superclass`.
 
 ### loop
 __in range__ `for` `from` `to` `til` `by`
