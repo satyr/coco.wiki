@@ -917,7 +917,7 @@ A literal that compiles to an `undefined` value.
 Simple strings without whitespace can be written by prefixing a backslash rather than enclosing with single quotes.
 
     $ coco -bce '\\ + \" + \word + \"'
-    '\' + '"' + 'word' + '"';
+    '\\' + '"' + 'word' + '"';
 
 Note that closing symbols (`)` `]` `}` `,` `;`) are disallowed after the first character, so that you can naturally write:
 
