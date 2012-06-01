@@ -496,7 +496,12 @@ The constructor:
 - can be _bound_ using `~>` to be `new`-free, like native `Array` which works with or without `new`.
 - is accessible as `constructor` (or [`..`](#constructor)).
 
-Prototype properties can be defined as top-level object literals. This form is special in that `super` below `methodName: ->` points to `superclass.prototype.methodName` rather than `superclass`.
+#### simple super
+`super` is an alias to `superclass` or the nearest _method_ (a function defined via top-level object under `class`).
+When a `super` starts an access/call chain, subsequent calls are `.call`ed with `this`.
+
+    $ coco -bce 'super.classMethod!'
+    superclass.classMethod.call(this);
 
 ### loop
 __in range__ `for` `from` `to` `til` `by`
