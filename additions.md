@@ -1147,6 +1147,15 @@ Similarly:
   - `c?=b` => `c?.=d`
 - `~`, `@` and `@@` become `.~`/`.@`/`.@@` when they follow previous token without space.
 
+### unspacing `o\ p`
+`\` cancels subsequent whitespaces a la [Perl6](http://perlcabal.org/syn/S02.html#Unspaces).
+
+    $ coco -bcs
+      o\ p  # triggers ADI
+      f \
+        x   # continues line, triggering implicit call
+    o.p;
+    f(x);
 
 ### [yada yada yada](http://search.cpan.org/~tmtm/Yada-Yada-Yada-1.00/Yada.pm) `...`
 Short for `throw Error('unimplemented')` on top level.
