@@ -130,14 +130,15 @@ Compound assignments for `.`.
 Retrieves an object's method as _bound_ to the object.
 
     $ coco -bce o.p.~m
-    var _ref;
-    __bind(_ref = o.p, _ref.m);
-    function __bind(me, fn){ return function(){ return fn.apply(me, arguments) } }
+    __bind(o.p, 'm');
+    function __bind(obj, key){
+      return function(){ return obj[key].apply(obj, arguments) };
+    }
 
     $ coco -e '[2 5 9]map 42~toString'
     [ '101010', '132', '46' ]
 
-In other words, `o.~m` emulates [`o.m.bind(o)` in ES5](https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Function/bind).
+In other words, `o.~m` sort of emulates [`o.m.bind(o)` in ES5](https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Function/bind).
 
 ### array slice `x[a, b]`
 Postfix brackets can take multiple arguments, in which case they collect retrieved values into an array.
