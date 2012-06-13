@@ -178,6 +178,10 @@ pages = ((root.com ||= {}).github ||= {}).satyr ||= []
 </pre></td><td><pre>
 pages = root@com@github@@satyr
 </pre></td></tr><tr><td><pre>
+options = clearStyle: true, collapsible: true, active: false
+</pre></td><td><pre>
+options = {+clearStyle, +collapsible, -active}
+</pre></td></tr><tr><td><pre>
 rotate = (point) ->
   if 0 of point
   then [point[2], point[0], point[1]]
