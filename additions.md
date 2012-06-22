@@ -1164,6 +1164,11 @@ Short for `throw Error('unimplemented')` on top level.
     $ coco -e ...
     Error: unimplemented
 
+### inline block comment `f /* */ x`
+Works just as JS with no propagation to compilation.
+
+    $ coco -bce 'f /* implicit call */ x'
+    f(x);
 
 ## CLI
 
