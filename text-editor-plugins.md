@@ -1,2 +1,3 @@
 - [vim-coco](https://github.com/satyr/vim-coco)
 - [coco-tmbundle](https://github.com/dsc/coco-tmbundle)
+- [coco-mode](https://github.com/youz/coco-mode) (for [xyzzy](http://xyzzy-022.github.com/))
