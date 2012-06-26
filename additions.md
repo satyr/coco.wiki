@@ -99,6 +99,46 @@ Performs assignment only when the right-hand-side value exists.
       return go(where, when);
     });
 
+### exporting `export x, y`
+Creates the same name property of target expression(s) on `exports` or top-level `this`.
+
+    $ coco -bcs
+      export a, b.c
+      export
+        d: e
+        function f then g
+
+    var __out = typeof exports != 'undefined' && exports || this;
+    __out.a = a;
+    __out.c = b.c;
+    __out.d = e;
+    __out.f = f;
+    function f(){
+      return g;
+    }
+
+- Named expressions (variable, dot-identifier access, `function` declaration, `class`) are exported with those names.
+- All other expressions get all own properties exported.
+
+### explicit variable declarations
+#### constant `const x = 0`
+Performs assignments and flags the declared variables as read-only. Their redeclaration/reassignment will be compile error.
+
+    $ coco -s
+      const a = 0
+      a++
+
+    SyntaxError: increment of constant "a" on line 2
+
+### uninitialized `var x`
+Plain ol' `var` without initializing expressions.
+
+    $ coco -ps
+      var a, b
+      a is b is undefined
+
+    true
+
 ## Property Access
 
 ### dot X 
@@ -226,8 +266,16 @@ Declares or creates a named function, without touching the nasty [JScript bug](h
       return _this;
     }
 
+    $ coco -s
+      function f
+        f = ->
+
+    SyntaxError: redeclaration of function "f" on line 2
+
 - Parentheses around parameter list can be omitted in the same way that `f(a)` can be `f a`.
 - Prefix `~` to bind parent `this`.
+- The declared variable is read-only.
+
 
 ### implicit argument `it`
 Represents the first argument of the current function, like in [Groovy](http://groovy.codehaus.org)'s closure.
@@ -759,27 +807,6 @@ Infix operators that copy enumerable properties from the right operand to left, 
 
 - `<<<` is for own properties. It gets optimized to a series of assignments if the right operand is an object literal.
 - `import` and `import all` are available as aliases. The left operand is optional for these forms, implying `this`.
-
-### exporting `export x, y`
-Creates the same name property of target expression(s) on `exports` or top-level `this`.
-
-    $ coco -bcs
-      export a, b.c
-      export
-        d: e
-        function f then g
-
-    var __out = typeof exports != 'undefined' && exports || this;
-    __out.a = a;
-    __out.c = b.c;
-    __out.d = e;
-    __out.f = f;
-    function f(){
-      return g;
-    }
-
-- Named expressions (variable, dot-identifier access, `function` declaration, `class`) are exported with those names.
-- All other expressions get all own properties exported.
 
 ### clone `^o`
 Unary `^` creates a prototypal child of the operand.
