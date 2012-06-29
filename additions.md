@@ -131,13 +131,16 @@ Performs assignments and flags the declared variables as read-only. Their redecl
     SyntaxError: increment of constant "a" on line 2
 
 ### uninitialized `var x`
-Plain ol' `var` without initializing expressions.
+Plain ol' `var` without initialization and redeclaration.
 
     $ coco -ps
       var a, b
       a is b is undefined
 
     true
+
+    $ coco -e '(x) -> var x'
+    SyntaxError: redeclaration of "x" on line 1
 
 ## Property Access
 
@@ -175,12 +178,10 @@ Retrieves an object's method as _bound_ to the object.
       return function(){ return obj[key].apply(obj, arguments) };
     }
 
-    $ coco -pe '[2 5 9]map 42~toString'
-    [ '101010', '132', '46' ]
+    $ coco -ps
+      [2 5 9]map 42~toString
+      # desugars to: [2, 5, 9].map -> 42.toString.apply 42, arguments
 
-Which can be desugared this way :
-
-    $ coco -pe '[2 5 9]map -> 42.toString.call 42 arguments'
     [ '101010', '132', '46' ]
 
 In other words, `o.~m` sort of emulates [`o.m.bind(o)` in ES5](https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Function/bind).
@@ -811,12 +812,37 @@ Infix operators that copy enumerable properties from the right operand to left, 
     this[z] = z;
 
 - `<<<` is for own properties. It gets optimized to a series of assignments if the right operand is an object literal.
-- `import` and `import all` are available as aliases. The left operand is optional for these forms, implying `this`.
+- `import` and `import all` are available as aliases.
+
+### importing `import a, b`
+Copies properties from target object(s) into current `this`.
+
+    $ coco -bcs
+      import a, b
+      import all c
+      import
+        f: g
+        h: i
+     
+    __import(this, a);
+    __import(this, b);
+    __importAll(this, c);
+    this.f = g;
+    this.h = i;
+    function __import(obj, src){
+      var own = {}.hasOwnProperty;
+      for (var key in src) if (own.call(src, key)) obj[key] = src[key];
+      return obj;
+    }
+    function __importAll(obj, src){
+      for (var key in src) obj[key] = src[key];
+      return obj;
+    }
 
 ### clone `^o`
 Unary `^` creates a prototypal child of the operand.
 
-    $ coco -e '[c = ^(p = {0}); c.0; c.hasOwnProperty 0; p.isPrototypeOf c]'
+    $ coco -pe '[c = ^(p = {0}); c.0; c.hasOwnProperty 0; p.isPrototypeOf c]'
     [ {}, 0, false, true ]
 
     $ coco -bce 'child = ^parent'
@@ -865,7 +891,7 @@ Binary operators that return the lesser/greater value of the two.
     r = a < b ? a : b;
     this.c >= d || (this.c = d);
 
-    $ coco -e '4 >? 3 + 2'
+    $ coco -pe '4 >? 3 + 2'
     5
 
 - Precedence is same as `<<`.
@@ -929,7 +955,7 @@ When the right operand of `-`/`/` is a string/regex literal, `''.replace`/`''.sp
     __replace.call(x, /r/, '');
     __split.call(y, 's');
 
-    $ coco -e '({} - /\w/g) / " "'
+    $ coco -pe '({} - /\w/g) / " "'
     [ '[', ']' ]
 
 
@@ -1088,7 +1114,7 @@ Borrowing from Smalltalk, numbers can have any base between 2 to 36 in the form 
 ### number comment `42_000_ms`
 Underscores within numbers, and alphabets after decimals are ignored.
 
-    $ coco -e '[0xDead_Beef 7_heads]'
+    $ coco -pe '[0xDead_Beef 7_heads]'
     [ 3735928559, 7 ]
 
 ### character/number ranges `\A to \C` `1 til 10 by 2`
