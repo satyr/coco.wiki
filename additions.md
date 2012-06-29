@@ -178,6 +178,11 @@ Retrieves an object's method as _bound_ to the object.
     $ coco -e '[2 5 9]map 42~toString'
     [ '101010', '132', '46' ]
 
+Which can be desugared this way :
+
+    $ coco -e '42.toString.call num for num of [2 5 9]'
+    [ '101010', '132', '46' ]
+
 In other words, `o.~m` sort of emulates [`o.m.bind(o)` in ES5](https://developer.mozilla.org/en/JavaScript/Reference/Global_Objects/Function/bind).
 
 ### array slice `x[a, b]`
