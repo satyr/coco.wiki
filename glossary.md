@@ -10,7 +10,7 @@ An inline block generated when an expression immediately follows `->`, `try` etc
 #### implicit call
 The syntax that allows you to write `f x` instead of `f(x)`.
 
-####outdent
+#### outdent
 → _dedent_
 
 #### splat
