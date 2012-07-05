@@ -5,6 +5,7 @@ Help spread the word about Coco, post a link to your project here to prove that 
 ### Tools
 
 * [connect-compiler](https://github.com/dsc/connect-compiler): `connect` middleware for transparently recompiling derived files at serve-time, including (of course) Coco `.co` files. Highly configurable and easily extensible; replaces the now-defunct `compiler` module that used to ship with `connect`, but does no longer.
+* [ckup](https://github.com/satyr/ckup/): Markup as Coco.
 
 ### Server-Side
 
