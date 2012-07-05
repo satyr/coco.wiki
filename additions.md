@@ -23,8 +23,8 @@ ref. <https://github.com/jashkenas/coffee-script/issues/712>
 Any assignment operator can be conditional when prefixed with `&&`, `||`, `?` or `!?`.
 
     $ coco -bce 'a.b |||= c.d ?= e'
-    var _ref;
-    a.b || (a.b |= (_ref = c.d) != null ? _ref : c.d = e);
+    var __ref;
+    a.b || (a.b |= (__ref = c.d) != null ? __ref : c.d = e);
 
     $ coco -bce '[x, y] &&= z'
     var x, y;
@@ -49,9 +49,9 @@ You can specify a default value to each formal argument or destructuring target,
 
     $ coco -bce '(o || {}) -> [@a ? b] = c'
     (function(o){
-      var _ref;
+      var __ref;
       o || (o = {});
-      return this.a = (_ref = c[0]) != null ? _ref : b, c;
+      return this.a = (__ref = c[0]) != null ? __ref : b, c;
     });
 
 - For function parameters, `=` can be used in place of `?`.
@@ -87,14 +87,14 @@ Performs assignment only when the right-hand-side value exists.
       [, left, rite]? = /(\w+)\s*=\s*(\w+)/exec input
       ({when, where}?) -> go where, when
 
-    var left, rite, _ref;
-    if ((_ref = /(\w+)\s*=\s*(\w+)/.exec(input)) != null) {
-      left = _ref[1], rite = _ref[2];
+    var left, rite, __ref;
+    if ((__ref = /(\w+)\s*=\s*(\w+)/.exec(input)) != null) {
+      left = __ref[1], rite = __ref[2];
     }
-    (function(_arg){
+    (function(__arg){
       var when, where;
-      if (_arg != null) {
-        when = _arg.when, where = _arg.where;
+      if (__arg != null) {
+        when = __arg.when, where = __arg.where;
       }
       return go(where, when);
     });
@@ -122,7 +122,8 @@ Creates the same name property of target expression(s) on `exports` or top-level
 
 ### explicit variable declarations
 #### constant `const x = 0`
-Performs assignments and flags the declared variables as read-only. Their redeclaration/reassignment will be compile error.
+Performs assignments and flags the declared variables as read-only.
+Redeclaration/reassignment on them will be a compile error.
 
     $ coco -s
       const a = 0
@@ -163,8 +164,8 @@ Compound assignments for `.`.
     a += a[0];
 
     $ coco -bce '[b, c].=reverse()'
-    var b, c, _ref;
-    _ref = [b, c].reverse(), b = _ref[0], c = _ref[1];
+    var b, c, __ref;
+    __ref = [b, c].reverse(), b = __ref[0], c = __ref[1];
 
 - Is at same precedence as `.`.
 - Consumes all dot/call chains to the right.
@@ -208,8 +209,8 @@ An asterisk within an indexer represents the length of the indexee.
     a[a.length] = b;
 
     $ coco -bce 'arr()[* - 1]'
-    var _ref;
-    (_ref = arr())[_ref.length - 1];
+    var __ref;
+    (__ref = arr())[__ref.length - 1];
 
     $ coco -bce '{(* >> 1): mid} = a'
     var mid;
@@ -222,9 +223,9 @@ Ensures that the property exists as an object or array. `x.@y` desugars to `(x.y
       root.@obj.@@arr.push it
       A@D@@I
 
-    var _ref;
-    ((_ref = root.obj || (root.obj = {})).arr || (_ref.arr = [])).push(it);
-    (_ref = A.D || (A.D = {})).I || (_ref.I = []);
+    var __ref;
+    ((__ref = root.obj || (root.obj = {})).arr || (__ref.arr = [])).push(it);
+    (__ref = A.D || (A.D = {})).I || (__ref.I = []);
 
 
 ## Function
@@ -258,7 +259,7 @@ Declares or creates a named function, without touching the nasty [JScript bug](h
         x + y
       ~function bound then this
 
-    var add, _this = this;
+    var add, __this = this;
     function equal(a, b){
       return a === b;
     }
@@ -269,7 +270,7 @@ Declares or creates a named function, without touching the nasty [JScript bug](h
       return add;
     }());
     function bound(){
-      return _this;
+      return __this;
     }
 
     $ coco -s
@@ -392,9 +393,9 @@ Sugar for flattening nested callbacks.
         y
       ) <- h ..., z
 
-    var _this = this;
+    var __this = this;
     f(function(){
-      return g(_this, function(e){
+      return g(__this, function(e){
         if (e) {
           return;
         }
@@ -443,15 +444,16 @@ Function literals within loops are defined outside.
       sums = for a of as
         a.reduce (x, y) -> x + y
 
-    var a, sums, _res, _i, _ref, _len, _fn = function(x, y){
-      return x + y;
-    };
-    _res = [];
-    for (_i = 0, _len = (_ref = as).length; _i < _len; ++_i) {
-      a = _ref[_i];
-      _res.push(a.reduce(_fn));
+    var a, sums, __res, __i, __ref, __len;
+    __res = [];
+    for (__i = 0, __len = (__ref = as).length; __i < __len; ++__i) {
+      a = __ref[__i];
+      __res.push(a.reduce(__fn));
     }
-    sums = _res;
+    sums = __res;
+    function __fn(x, y){
+      return x + y;
+    }
 
 
 ## Construction
@@ -479,7 +481,7 @@ Our `class` defines the constructor as a bare function and properties (prototype
 
         /* properties */
         member: 'U'
-        method: -> super @member, B.static()
+        method: -> super @member, ..static()
 
         /* any code */
         $private = 42
@@ -499,7 +501,7 @@ Our `class` defines the constructor as a bare function and properties (prototype
       /* properties */
       prototype.member = 'U';
       prototype.method = function(){
-        return superclass.prototype.method.call(this, this.member, B['static']());
+        return superclass.prototype.method.call(this, this.member, constructor['static']());
       };
       /* any code */;
       $private = 42;
@@ -511,11 +513,11 @@ Our `class` defines the constructor as a bare function and properties (prototype
     Bound = (function(){
       Bound.displayName = 'Bound';
       var prototype = Bound.prototype, constructor = Bound;
-      function _ctor(){} _ctor.prototype = prototype;
+      function __ctor(){} __ctor.prototype = prototype;
       function Bound(name){
-        var _this = new _ctor;
-        _this.name = name;
-        return _this;
+        var __this = new __ctor;
+        __this.name = name;
+        return __this;
       }
       return Bound;
     }());
@@ -558,30 +560,48 @@ When a `super` starts an access/call chain, subsequent calls are `.call`ed with 
     $ coco -bce 'super.classMethod!'
     superclass.classMethod.call(this);
 
+#### mixins `implements M, N`
+You can specify mixin objects to be merged into `prototype` at the tail of `class` line.
+
+    $ coco -bce 'class implements M, N then O'
+    (function(){
+      var prototype = constructor.prototype;
+      __importAll(prototype, arguments[0]);
+      __importAll(prototype, arguments[1]);
+      O;
+      function constructor(){}
+      return constructor;
+    }(M, N));
+    function __importAll(obj, src){
+      for (var key in src) obj[key] = src[key];
+      return obj;
+    }
+
+
 ### loop
 __in range__ `for` `from` `to` `til` `by`
 
 A generic way to loop within certain numeric ranges.
 
     $ coco -bce 'for i from x to y then'
-    var i, _to;
-    for (i = x, _to = y; i <= _to; ++i) {}
+    var i, __to;
+    for (i = x, __to = y; i <= __to; ++i) {}
 
     $ coco -bce 'for i from x til y then'
-    var i, _to;
-    for (i = x, _to = y; i < _to; ++i) {}
+    var i, __to;
+    for (i = x, __to = y; i < __to; ++i) {}
 
     $ coco -bce 'for i from x to y by -1 then'
-    var i, _to;
-    for (i = x, _to = y; i >= _to; --i) {}
+    var i, __to;
+    for (i = x, __to = y; i >= __to; --i) {}
 
     $ coco -bce 'for i from x to y by z then'
-    var i, _step, _to;
-    for (i = x, _to = y, _step = z; _step < 0 ? i >= _to : i <= _to; i += _step) {}
+    var i, __step, __to;
+    for (i = x, __to = y, __step = z; __step < 0 ? i >= __to : i <= __to; i += __step) {}
 
     $ coco -bce 'for i til x then'
-    var i, _to;
-    for (i = 0, _to = x; i < _to; ++i) {}
+    var i, __to;
+    for (i = 0, __to = x; i < __to; ++i) {}
 
 - `to` for inclusive, `til` for exclusive.
 - `by` optionally specifies the step value.
@@ -603,9 +623,9 @@ IIFE sugars (`let`/`with`/`new`) within `for` body automatically capture the loo
     $ coco -bce 'for k in o then new -> say k'
     var k;
     for (k in o) {
-      new _fn(k);
+      new __fn(k);
     }
-    function _fn(k){
+    function __fn(k){
       say(k);
     }
 
@@ -644,11 +664,11 @@ __with `else` clause__ `while f() then g() else h()`
 Preconditional loops can have an `else` clause, which runs when the loop body didn't run.
 
     $ coco -bce 'while f() then g() else h()'
-    var _run;
-    while (f()) {
-      _run = true;
+    var __yet;
+    for (__yet = true; f();) {
+      __yet = false;
       g();
-    } if (!_run) {
+    } if (__yet) {
       h();
     }
 
@@ -864,8 +884,8 @@ If used in an expression, `delete` returns the original value as opposed to the 
 [JS behavior](http://people.mozilla.org/~jorendorff/es5.html#sec-11.4.1).
 
     $ coco -bce 'f delete @x; delete @y'
-    var _ref;
-    f((_ref = this.x, delete this.x, _ref));
+    var __ref;
+    f((__ref = this.x, delete this.x, __ref));
     delete this.y;
 
 ### inexistence `!?`
@@ -961,7 +981,7 @@ When the right operand of `-`/`/` is a string/regex literal, `''.replace`/`''.sp
 
 ## Literal
 
-### undefined literal `void`
+### undefined/no-op literal `void`
 A literal that compiles to an `undefined` value.
 
     $ coco -bcs
@@ -969,13 +989,12 @@ A literal that compiles to an `undefined` value.
       (void, a) -> void
       [,,]
 
-    void 8;
     (function(_arg, a){});
     [void 8, void 8];
 
-- Cancels implicit `return` when it's the last expression of a function.
+- Simply ignored when on top-level or `return`ed.
 - Works as a placeholder within function parameters or destructuring assignment.
-- Implied when `,` follows `(`, `[` or another `,`.
+- Implied when `,` follows `(`, `[`, or another `,`.
 
 ### word literal `\plus` `\+`
 Simple strings without whitespace can be written by prefixing a backslash rather than enclosing with single quotes.
@@ -1000,17 +1019,17 @@ Sugar for a bracketted list of strings, either as an array or indexer.
 Property names within object literals can be dynamically set using parentheses or interpolated strings.
 
     $ coco -bce 'o = {(paren): 1, "str#ing": 2, (shorthand = 3)}'
-    var shorthand, o, _ref, _ref2;
-    o = (_ref = {}, _ref[paren] = 1, _ref["str" + ing] = 2, _ref[_ref2 = shorthand = 3] = _ref2, _ref);
+    var shorthand, o, __ref, __ref2;
+    o = (__ref = {}, __ref[paren] = 1, __ref["str" + ing] = 2, __ref[__ref2 = shorthand = 3] = __ref2, __ref);
 
 ### object splat `{...o}`
 Mixes an object's own properties into the created object.
 
     $ coco -bce 'r = {p, ...o, q}'
-    var r, _ref;
-    r = (_ref = {
+    var r, __ref;
+    r = (__ref = {
       p: p
-    }, __import(_ref, o), _ref.q = q, _ref);
+    }, __import(__ref, o), __ref.q = q, __ref);
     function __import(obj, src){
       var own = {}.hasOwnProperty;
       for (var key in src) if (own.call(src, key)) obj[key] = src[key];
@@ -1149,10 +1168,10 @@ Same as `.source`, but on compile time. Useful for building large regexes piece 
 ### literal debugger `(debugger)`
 `debugger` works as literal rather than statement, allowing you to suspend anywhere. The return value is `undefined`.
 
-    $ coco -bce 'debugger or f()'
-    (function(){
+    $ coco -bce 'f() or debugger'
+    f() || (function(){
       debugger;
-    }()) || f();
+    }());
 
 ### arguments shorthand `@@`
 
@@ -1212,7 +1231,7 @@ Similarly:
     $ coco -bcs
       o\ p  # triggers ADI
       f \
-        x   # continues line, triggering implicit call
+        x   # continues line and triggers implicit call
     o.p;
     f(x);
 
