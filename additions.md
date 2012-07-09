@@ -551,6 +551,8 @@ The constructor:
 
 - receives `displayName` property, useful for debugging, reflection etc.
 - can be _bound_ using `~>` to be `new`-free, like native `Array` which works with or without `new`.
+  - This form allows the constructor to return non-object values.
+    Make sure to `return this` when you're returning the instance early.
 - is accessible as `constructor` (or [`..`](#constructor)).
 
 #### simple super
@@ -989,7 +991,7 @@ A literal that compiles to an `undefined` value.
       (void, a) -> void
       [,,]
 
-    (function(_arg, a){});
+    (function(__arg, a){});
     [void 8, void 8];
 
 - Simply ignored when on top-level or `return`ed.
