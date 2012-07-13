@@ -45,7 +45,7 @@ Compound assignments for unary operators.
     x = -~-~x;
 
 ### assignment defaults `(o || {}) ->` `[a ? b] = c`
-You can specify a default value to each formal argument or destructuring target, using one of logical operators (`||` `&&` `?` `!?`).
+You can specify a default value to each function parameter or destructuring target, using one of logical operators (`||` `&&` `?` `!?`).
 
     $ coco -bce '(o || {}) -> [@a ? b] = c'
     (function(o){
@@ -54,7 +54,7 @@ You can specify a default value to each formal argument or destructuring target,
       return this.a = (__ref = c[0]) != null ? __ref : b, c;
     });
 
-- For function parameters, `=` can be used in place of `?`.
+- For parameters, `=` can be used in place of `?`.
 
 ### subdestructuring `x[a, b] = y` `x{a, b} = y`
 Performs destructuring into an object's properties.
@@ -66,11 +66,11 @@ Performs destructuring into an object's properties.
     x[a] = y[0], x[b] = y[1];
     x.a = y.a, x.b = y.b;
 
-### named destructuring `({p, q}: o) ->`
-You can provide a name to a destructuring pattern, which will be used for the intermediate variable instead of a temporary `_ref`.
+### named destructuring `({p, q}:o) ->`
+You can provide a name to a destructuring pattern, which will be used for the intermediate variable instead of a temporary one.
 
     $ coco -bcs
-      ([p, q]: a) ->
+      ([p, q]:a) ->
       {{x}:b, [y]:c} = o  # short for {b: {x}:b, c: [y]:c}
 
     var b, x, c, y;
@@ -99,27 +99,6 @@ Performs assignment only when the right-hand-side value exists.
       return go(where, when);
     });
 
-### exporting `export x, y`
-Creates the same name property of target expression(s) on `exports` or top-level `this`.
-
-    $ coco -bcs
-      export a, b.c
-      export
-        d: e
-        function f then g
-
-    var __out = typeof exports != 'undefined' && exports || this;
-    __out.a = a;
-    __out.c = b.c;
-    __out.d = e;
-    __out.f = f;
-    function f(){
-      return g;
-    }
-
-- Named expressions (variable, dot-identifier access, `function` declaration, `class`) are exported with those names.
-- All other expressions get all own properties exported.
-
 ### explicit variable declarations
 #### constant `const x = 0`
 Performs assignments and flags the declared variables as read-only.
@@ -142,6 +121,30 @@ Plain ol' `var` without initialization and redeclaration.
 
     $ coco -e '(x) -> var x'
     SyntaxError: redeclaration of "x" on line 1
+
+### exporting `export x, y`
+Creates the same name property of target expression(s) on `exports` or top-level `this`.
+
+    $ coco -bcs
+      export a, b.c
+      export
+        d: e
+        function f then g
+      export const h = 1
+
+    var h, __out = typeof exports != 'undefined' && exports || this;
+    __out.a = a;
+    __out.c = b.c;
+    __out.d = e;
+    __out.f = f;
+    function f(){
+      return g;
+    }
+    __out.h = h = 1;
+
+- Named expressions (variable, dot-identifier access, `function` declaration, `class`) are exported with those names.
+- All other expressions get all own properties exported.
+
 
 ## Property Access
 
@@ -487,10 +490,7 @@ Our `class` defines the constructor as a bare function and properties (prototype
         $private = 42
         @static = -> $private
 
-      Bound = class
-        (@name) ~>
-
-    var C, Bound;
+    var C;
     exports.C = C = (function(superclass){
       /* constructor */
       C.displayName = 'C';
@@ -510,24 +510,12 @@ Our `class` defines the constructor as a bare function and properties (prototype
       };
       return C;
     }(P));
-    Bound = (function(){
-      Bound.displayName = 'Bound';
-      var prototype = Bound.prototype, constructor = Bound;
-      function __ctor(){} __ctor.prototype = prototype;
-      function Bound(name){
-        var __this = new __ctor;
-        __this.name = name;
-        return __this;
-      }
-      return Bound;
-    }());
     function __extend(sub, sup){
       function fun(){} fun.prototype = (sub.superclass = sup).prototype;
       (sub.prototype = new fun).constructor = sub;
       if (typeof sup.extended == 'function') sup.extended(sub);
       return sub;
     }
-
 
 In short,
 
@@ -550,14 +538,30 @@ desugars roughly to
 The constructor:
 
 - receives `displayName` property, useful for debugging, reflection etc.
-- can be _bound_ using `~>` to be `new`-free, like native `Array` which works with or without `new`.
-  - This form allows the constructor to return non-object values.
-    Make sure to `return this` when you're returning the instance early.
 - is accessible as `constructor` (or [`..`](#constructor)).
+
+#### bound constructor
+Using the wavy arrow `~>` for constructor makes the class to be `new`-free, like native `Array` which works with or without `new`.
+
+    $ coco -bce 'Bound = class then (@name) ~>'
+    var Bound;
+    Bound = (function(){
+      Bound.displayName = 'Bound';
+      var prototype = Bound.prototype, constructor = Bound;
+      function Bound(name){
+        var __this = this instanceof __ctor ? this : new __ctor;
+        __this.name = name;
+        return __this;
+      } function __ctor(){} __ctor.prototype = prototype;
+      return Bound;
+    }());
+
+This form allows the constructor to return non-object values.
+Make sure to `return this` when you're returning the instance early.
 
 #### simple super
 `super` is an alias to `superclass` or the nearest _method_ (a function defined via top-level object under `class`).
-When a `super` starts an access/call chain, subsequent calls are `.call`ed with `this`.
+When a `super` starts an access/call chain, the next call auto-passes current `this`.
 
     $ coco -bce 'super.classMethod!'
     superclass.classMethod.call(this);
@@ -929,9 +933,9 @@ Unary operators affect each item when applied to an array literal.
     ++player['str'], ++player['def'];
 
 ### Overloaded
-**string/array repetition** `'x' * y`
+#### string/array repetition `'x' * y`
 
-When the left operand of `*` is a string/array literal, it is repeated [right operand] times.
+When the left operand of `*` is a (syntactically obvious) string/array, it is repeated [right operand] times.
 
     $ coco -bcs
       [1] * 2
@@ -946,36 +950,22 @@ When the left operand of `*` is a string/array literal, it is repeated [right op
       return r;
     }
 
-The helper function (generated when the right operand is large or non-constant) uses _O(logN)_ algorithm, making it more efficient than the idiom `Array(-~y).join('x')`.
+The helper function (generated when the right operand is large or non-constant) uses _O(logN)_ algorithm, making `"#x" * y` more efficient than the idiom `Array(-~y).join('x')`.
 
-**array concatenation** `[a] + b`
-
-Repeating with `*` only makes sense when concatenating with `+` is possible, so here it is:
-
-    $ coco -bcs
-      [x] + y + z  # sugar for [x, ...y, ...z]
-      @a += []     # coerce to array
-
-    var __slice = [].slice;
-    [x].concat(__slice.call(y), __slice.call(z));
-    this.a = __slice.call(this.a);
-
-**array joining** `a * \-`
-
+#### array joining `a * '-'`
 When the right operand of `*` is a string literal, `[].join` is called on the left.
 
-    $ coco -bce 'a * \-'
+    $ coco -bce 'a * "-"'
     var __join = [].join;
-    __join.call(a, '-');
+    __join.call(a, "-");
 
-**string subtraction/division** `x - /r/` `y / \s`
-
+#### string subtraction/division `x - /r/` `y / 's'`
 When the right operand of `-`/`/` is a string/regex literal, `''.replace`/`''.split` is called on the left.
 
-    $ coco -bce 'x - /r/; y / \s'
+    $ coco -bce 'x - /r/; y / "s"'
     var __replace = ''.replace, __split = ''.split;
     __replace.call(x, /r/, '');
-    __split.call(y, 's');
+    __split.call(y, "s");
 
     $ coco -pe '({} - /\w/g) / " "'
     [ '[', ']' ]
@@ -1027,11 +1017,20 @@ Property names within object literals can be dynamically set using parentheses o
 ### object splat `{...o}`
 Mixes an object's own properties into the created object.
 
-    $ coco -bce 'r = {p, ...o, q}'
-    var r, __ref;
-    r = (__ref = {
+    $ coco -bcs
+      poq = {p, ...o, q}
+      abc =
+        a: true
+        ...: b
+        ...: c
+
+    var poq, abc, __ref;
+    poq = (__ref = {
       p: p
     }, __import(__ref, o), __ref.q = q, __ref);
+    abc = (__ref = {
+      a: true
+    }, __import(__ref, b), __import(__ref, c));
     function __import(obj, src){
       var own = {}.hasOwnProperty;
       for (var key in src) if (own.call(src, key)) obj[key] = src[key];
