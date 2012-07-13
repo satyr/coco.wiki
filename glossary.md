@@ -1,6 +1,9 @@
 #### block
 A group of adjacent lines that are indented the same amount, further than the previous, controlling line.
 
+#### co
+The official file extension.
+
 #### exist
 To be defined and not `null`.
 
@@ -23,7 +26,9 @@ To guard against non-existent or non-callable values by transforming into an `if
 - `f? x` → `f x if typeof f == 'function'`
 
 #### splat
-The name of `...` operator, originating from Ruby/Perl6's `*`.
+To expand with `...`, or the operator itself.
+The symbol used to be the actual splat (`*` from Ruby), [later changed](https://github.com/jashkenas/coffee-script/issues/45) but the name stuck.
+We don't call it _spread_/_rest_ a la ES6 as it does more, working also on non-trailing positions (`(...a, b) ->`).
 
 #### `then`
 A mysteriously undocumented keyword that explicitly creates an implicit block.
