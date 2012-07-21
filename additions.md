@@ -37,7 +37,7 @@ Compound assignments for unary operators.
       # syntax: UnaryOp+ AssignOp LHSExpression
       +    = x  # numberize
       !!   = x  # enbool
-      -~-~ = x  # int-coercing double-crement
+      -~-~ = x  # intcasting bicrement
 
     var x;
     x = +x;
