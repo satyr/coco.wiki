@@ -10,3 +10,5 @@
   - CoffeeScript's adoption of Ruby-esque variable scope was a [mistake](https://github.com/jashkenas/coffee-script/issues/712).
 
 - `throw throw` is valid.
+
+- `void 8` - the number 8 was chosen because it is a Chinese lucky number.
