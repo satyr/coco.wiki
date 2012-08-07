@@ -17,14 +17,16 @@ Assigns to an existing variable without declaring a new one.
 
 This is essential because (unlike CoffeeScript) our `=` always declares the variable in current scope.
 
+Normal compound assignments can be desugared using this operator: `a += 1` <=> `a := a + 1`
+
 ref. <https://github.com/jashkenas/coffee-script/issues/712>
 
 ### conditional assignments `&& +=`
 Any assignment operator can be conditional when prefixed with `&&`, `||`, `?` or `!?`.
 
     $ coco -bce 'a.b |||= c.d ?= e'
-    var __ref;
-    a.b || (a.b |= (__ref = c.d) != null ? __ref : c.d = e);
+    var ref$;
+    a.b || (a.b |= (ref$ = c.d) != null ? ref$ : c.d = e);
 
     $ coco -bce '[x, y] &&= z'
     var x, y;
@@ -49,9 +51,9 @@ You can specify a default value to each function parameter or destructuring targ
 
     $ coco -bce '(o || {}) -> [@a ? b] = c'
     (function(o){
-      var __ref;
+      var ref$;
       o || (o = {});
-      return this.a = (__ref = c[0]) != null ? __ref : b, c;
+      return this.a = (ref$ = c[0]) != null ? ref$ : b, c;
     });
 
 - For parameters, `=` can be used in place of `?`.
@@ -87,14 +89,14 @@ Performs assignment only when the right-hand-side value exists.
       [, left, rite]? = /(\w+)\s*=\s*(\w+)/exec input
       ({when, where}?) -> go where, when
 
-    var left, rite, __ref;
-    if ((__ref = /(\w+)\s*=\s*(\w+)/.exec(input)) != null) {
-      left = __ref[1], rite = __ref[2];
+    var left, rite, ref$;
+    if ((ref$ = /(\w+)\s*=\s*(\w+)/.exec(input)) != null) {
+      left = ref$[1], rite = ref$[2];
     }
-    (function(__arg){
+    (function(arg$){
       var when, where;
-      if (__arg != null) {
-        when = __arg.when, where = __arg.where;
+      if (arg$ != null) {
+        when = arg$.when, where = arg$.where;
       }
       return go(where, when);
     });
@@ -132,15 +134,15 @@ Creates the same name property of target expression(s) on `exports` or top-level
         function f then g
       export const h = 1
 
-    var h, __out = typeof exports != 'undefined' && exports || this;
-    __out.a = a;
-    __out.c = b.c;
-    __out.d = e;
-    __out.f = f;
+    var h, out$ = typeof exports != 'undefined' && exports || this;
+    out$.a = a;
+    out$.c = b.c;
+    out$.d = e;
+    out$.f = f;
     function f(){
       return g;
     }
-    __out.h = h = 1;
+    out$.h = h = 1;
 
 - Named expressions (variable, dot-identifier access, `function` declaration, `class`) are exported with those names.
 - All other expressions get all own properties exported.
@@ -167,8 +169,8 @@ Compound assignments for `.`.
     a += a[0];
 
     $ coco -bce '[b, c].=reverse()'
-    var b, c, __ref;
-    __ref = [b, c].reverse(), b = __ref[0], c = __ref[1];
+    var b, c, ref$;
+    ref$ = [b, c].reverse(), b = ref$[0], c = ref$[1];
 
 - Is at same precedence as `.`.
 - Consumes all dot/call chains to the right.
@@ -177,8 +179,8 @@ Compound assignments for `.`.
 Retrieves an object's method as _bound_ to the object.
 
     $ coco -bce o.p.~m
-    __bind(o.p, 'm');
-    function __bind(obj, key){
+    bind$(o.p, 'm');
+    function bind$(obj, key){
       return function(){ return obj[key].apply(obj, arguments) };
     }
 
@@ -212,8 +214,8 @@ An asterisk within an indexer represents the length of the indexee.
     a[a.length] = b;
 
     $ coco -bce 'arr()[* - 1]'
-    var __ref;
-    (__ref = arr())[__ref.length - 1];
+    var ref$;
+    (ref$ = arr())[ref$.length - 1];
 
     $ coco -bce '{(* >> 1): mid} = a'
     var mid;
@@ -226,9 +228,9 @@ Ensures that the property exists as an object or array. `x.@y` desugars to `(x.y
       root.@obj.@@arr.push it
       A@D@@I
 
-    var __ref;
-    ((__ref = root.obj || (root.obj = {})).arr || (__ref.arr = [])).push(it);
-    (__ref = A.D || (A.D = {})).I || (__ref.I = []);
+    var ref$;
+    ((ref$ = root.obj || (root.obj = {})).arr || (ref$.arr = [])).push(it);
+    (ref$ = A.D || (A.D = {})).I || (ref$.I = []);
 
 
 ## Function
@@ -262,7 +264,7 @@ Declares or creates a named function, without touching the nasty [JScript bug](h
         x + y
       ~function bound then this
 
-    var add, __this = this;
+    var add, this$ = this;
     function equal(a, b){
       return a === b;
     }
@@ -273,7 +275,7 @@ Declares or creates a named function, without touching the nasty [JScript bug](h
       return add;
     }());
     function bound(){
-      return __this;
+      return this$;
     }
 
     $ coco -s
@@ -312,7 +314,7 @@ Sugar for `()`.
 
 ### [IIFE](http://benalman.com/news/2010/11/immediately-invoked-function-expression/) sugars
 
-__with arguments__ `let a = b then ...`
+#### with arguments `let a = b then ...`
 
 Short for the idiom `(function(a){...}.call(this, b))`.
 
@@ -335,7 +337,7 @@ Short for the idiom `(function(a){...}.call(this, b))`.
       }.call(this, c, this.d));
     }.call(this));
 
-__with context__ `with x then ...`
+#### with context `with x then ...`
 
 Short for the idiom `(function(){...}.call(x))`.
 
@@ -353,7 +355,7 @@ Short for the idiom `(function(){...}.call(x))`.
       return this;
     }.call(new XMLHttpRequest));
 
-__with new context__ `new then ...`
+#### with new context `new then ...`
 
 Short for `new ->`, saving precious two key strokes.
 
@@ -396,9 +398,9 @@ Sugar for flattening nested callbacks.
         y
       ) <- h ..., z
 
-    var __this = this;
+    var this$ = this;
     f(function(){
-      return g(__this, function(e){
+      return g(this$, function(e){
         if (e) {
           return;
         }
@@ -447,14 +449,14 @@ Function literals within loops are defined outside.
       sums = for a of as
         a.reduce (x, y) -> x + y
 
-    var a, sums, __res, __i, __ref, __len;
-    __res = [];
-    for (__i = 0, __len = (__ref = as).length; __i < __len; ++__i) {
-      a = __ref[__i];
-      __res.push(a.reduce(__fn));
+    var a, sums, res$, i$, ref$, len$;
+    res$ = [];
+    for (i$ = 0, len$ = (ref$ = as).length; i$ < len$; ++i$) {
+      a = ref$[i$];
+      res$.push(a.reduce(fn$));
     }
-    sums = __res;
-    function __fn(x, y){
+    sums = res$;
+    function fn$(x, y){
       return x + y;
     }
 
@@ -494,7 +496,7 @@ Our `class` defines the constructor as a bare function and properties (prototype
     exports.C = C = (function(superclass){
       /* constructor */
       C.displayName = 'C';
-      var $private, prototype = __extend(C, superclass).prototype, constructor = C;
+      var $private, prototype = extend$(C, superclass).prototype, constructor = C;
       function C(){
         superclass.apply(this, arguments);
       }
@@ -510,7 +512,7 @@ Our `class` defines the constructor as a bare function and properties (prototype
       };
       return C;
     }(P));
-    function __extend(sub, sup){
+    function extend$(sub, sup){
       function fun(){} fun.prototype = (sub.superclass = sup).prototype;
       (sub.prototype = new fun).constructor = sub;
       if (typeof sup.extended == 'function') sup.extended(sub);
@@ -549,10 +551,10 @@ Using the wavy arrow `~>` for constructor makes the class to be `new`-free, like
       Bound.displayName = 'Bound';
       var prototype = Bound.prototype, constructor = Bound;
       function Bound(name){
-        var __this = this instanceof __ctor ? this : new __ctor;
-        __this.name = name;
-        return __this;
-      } function __ctor(){} __ctor.prototype = prototype;
+        var this$ = this instanceof ctor$ ? this : new ctor$;
+        this$.name = name;
+        return this$;
+      } function ctor$(){} ctor$.prototype = prototype;
       return Bound;
     }());
 
@@ -572,48 +574,48 @@ You can specify mixin objects to be merged into `prototype` at the tail of `clas
     $ coco -bce 'class implements M, N then O'
     (function(){
       var prototype = constructor.prototype;
-      __importAll(prototype, arguments[0]);
-      __importAll(prototype, arguments[1]);
+      importAll$(prototype, arguments[0]);
+      importAll$(prototype, arguments[1]);
       O;
       function constructor(){}
       return constructor;
     }(M, N));
-    function __importAll(obj, src){
+    function importAll$(obj, src){
       for (var key in src) obj[key] = src[key];
       return obj;
     }
 
 
 ### loop
-__in range__ `for` `from` `to` `til` `by`
+#### in range `for` `from` `to` `til` `by`
 
 A generic way to loop within certain numeric ranges.
 
     $ coco -bce 'for i from x to y then'
-    var i, __to;
-    for (i = x, __to = y; i <= __to; ++i) {}
+    var i, to$;
+    for (i = x, to$ = y; i <= to$; ++i) {}
 
     $ coco -bce 'for i from x til y then'
-    var i, __to;
-    for (i = x, __to = y; i < __to; ++i) {}
+    var i, to$;
+    for (i = x, to$ = y; i < to$; ++i) {}
 
     $ coco -bce 'for i from x to y by -1 then'
-    var i, __to;
-    for (i = x, __to = y; i >= __to; --i) {}
+    var i, to$;
+    for (i = x, to$ = y; i >= to$; --i) {}
 
     $ coco -bce 'for i from x to y by z then'
-    var i, __step, __to;
-    for (i = x, __to = y, __step = z; __step < 0 ? i >= __to : i <= __to; i += __step) {}
+    var i, step$, to$;
+    for (i = x, to$ = y, step$ = z; step$ < 0 ? i >= to$ : i <= to$; i += step$) {}
 
     $ coco -bce 'for i til x then'
-    var i, __to;
-    for (i = 0, __to = x; i < __to; ++i) {}
+    var i, to$;
+    for (i = 0, to$ = x; i < to$; ++i) {}
 
 - `to` for inclusive, `til` for exclusive.
 - `by` optionally specifies the step value.
 - `from` clause is optional, implying `from 0`.
 
-__scoped__
+#### scoped
 
 IIFE sugars (`let`/`with`/`new`) within `for` body automatically capture the loop variables.
 
@@ -629,13 +631,13 @@ IIFE sugars (`let`/`with`/`new`) within `for` body automatically capture the loo
     $ coco -bce 'for k in o then new -> say k'
     var k;
     for (k in o) {
-      new __fn(k);
+      new fn$(k);
     }
-    function __fn(k){
+    function fn$(k){
       say(k);
     }
 
-__postconditional__ <a name="postcondition_loop" href="#postcondition_loop">_</a>
+#### postconditional <a name="postcondition_loop" href="#postcondition_loop">_</a>
 
 The traditional `do`-`while` (or `until`) loop.
 
@@ -650,7 +652,7 @@ The traditional `do`-`while` (or `until`) loop.
       do {} while (x);
     } while (!y);
 
-__with update clause__ `while i < l, ++i`
+#### with update clause `while i < l, ++i`
 
 `while`/`until` accepts an update clause after test clause, enabling full emulation of JS `for` wrt `continue`.
 
@@ -666,19 +668,19 @@ __with update clause__ `while i < l, ++i`
       jump();
     }
 
-__with `else` clause__ `while f() then g() else h()`
+#### with `else` clause `while f() then g() else h()`
 Preconditional loops can have an `else` clause, which runs when the loop body didn't run.
 
     $ coco -bce 'while f() then g() else h()'
-    var __yet;
-    for (__yet = true; f();) {
-      __yet = false;
+    var yet$;
+    for (yet$ = true; f();) {
+      yet$ = false;
       g();
-    } if (__yet) {
+    } if (yet$) {
       h();
     }
 
-__forever__ `for ever`
+#### forever `for ever`
 
 Sugar for `while true`.
 
@@ -815,6 +817,23 @@ Labeling a function (literal, IIFE sugar, or backcall) gives it a name instead o
       }.call(this));
     });
 
+### cascade `a then &b`
+Top-level expression can be refered to as `&` from within a block following it.
+
+    $ coco -bcs
+      btn = document.createElement 'button'
+        &textContent = 'Run'
+        &style
+          &border-width = '3px'
+          &font-weight  = 'bold'
+
+    var x$, btn, y$;
+    x$ = btn = document.createElement('button');
+    x$.textContent = 'Run';
+    y$ = x$.style;
+    y$.borderWidth = '3px';
+    y$.fontWeight = 'bold';
+
 
 ## Operator
 
@@ -822,12 +841,12 @@ Labeling a function (literal, IIFE sugar, or backcall) gives it a name instead o
 Infix operators that copy enumerable properties from the right operand to left, and return the left value.
 
     $ coco -bce 'x <<< y <<<< z'
-    __import(__importAll(x, y), z);
-    function __importAll(obj, src){
+    import$(importAll$(x, y), z);
+    function importAll$(obj, src){
       for (var key in src) obj[key] = src[key];
       return obj;
     }
-    function __import(obj, src){
+    function import$(obj, src){
       var own = {}.hasOwnProperty;
       for (var key in src) if (own.call(src, key)) obj[key] = src[key];
       return obj;
@@ -850,17 +869,17 @@ Copies properties from target object(s) into current `this`.
         f: g
         h: i
      
-    __import(this, a);
-    __import(this, b);
-    __importAll(this, c);
+    import$(this, a);
+    import$(this, b);
+    importAll$(this, c);
     this.f = g;
     this.h = i;
-    function __import(obj, src){
+    function import$(obj, src){
       var own = {}.hasOwnProperty;
       for (var key in src) if (own.call(src, key)) obj[key] = src[key];
       return obj;
     }
-    function __importAll(obj, src){
+    function importAll$(obj, src){
       for (var key in src) obj[key] = src[key];
       return obj;
     }
@@ -873,13 +892,13 @@ Unary `^` creates a prototypal child of the operand.
 
     $ coco -bce 'child = ^parent'
     var child;
-    child = __clone(parent);
-    function __clone(it){
+    child = clone$(parent);
+    function clone$(it){
       function fun(){} fun.prototype = it;
       return new fun;
     }
 
-### any-instanceof `instanceof []`
+### any-instanceof `o instanceof [C, K]`
 A bare array to the right of `instanceof` is expanded into `or` chains.
 
     $ coco -bce 'o instanceof [C, K]'
@@ -890,8 +909,8 @@ If used in an expression, `delete` returns the original value as opposed to the 
 [JS behavior](http://people.mozilla.org/~jorendorff/es5.html#sec-11.4.1).
 
     $ coco -bce 'f delete @x; delete @y'
-    var __ref;
-    f((__ref = this.x, delete this.x, __ref));
+    var ref$;
+    f((ref$ = this.x, delete this.x, ref$));
     delete this.y;
 
 ### inexistence `!?`
@@ -932,6 +951,27 @@ Unary operators affect each item when applied to an array literal.
     this.inverts = [~a, ~b];
     ++player['str'], ++player['def'];
 
+### pipe `|>`
+A binary operator that assigns left operand to `_`, then evaluates right.
+
+    $ coco -bce 'f x |> _+_ |> g _'
+    var _;
+    _ = f(x);
+    _ = _ + _;
+    g(_);
+
+### block arrow `=>`
+Introduces a block, setting the indentation level to the start of the next token.
+
+    $ coco -bcs
+      if a => b
+              c
+
+    if (a) {
+      b;
+      c;
+    }
+
 ### Overloaded
 #### string/array repetition `'x' * y`
 
@@ -944,8 +984,8 @@ When the left operand of `*` is a (syntactically obvious) string/array, it is re
 
     [1, 1];
     'xxx';
-    __repeatString('z', y);
-    function __repeatString(str, n){
+    repeatString$('z', y);
+    function repeatString$(str, n){
       for (var r = ''; n > 0; (n >>= 1) && (str += str)) if (n & 1) r += str;
       return r;
     }
@@ -956,22 +996,31 @@ The helper function (generated when the right operand is large or non-constant) 
 When the right operand of `*` is a string literal, `[].join` is called on the left.
 
     $ coco -bce 'a * "-"'
-    var __join = [].join;
-    __join.call(a, "-");
+    var join$ = [].join;
+    join$.call(a, "-");
 
 #### string subtraction/division `x - /r/` `y / 's'`
 When the right operand of `-`/`/` is a string/regex literal, `''.replace`/`''.split` is called on the left.
 
     $ coco -bce 'x - /r/; y / "s"'
-    var __replace = ''.replace, __split = ''.split;
-    __replace.call(x, /r/, '');
-    __split.call(y, "s");
+    var replace$ = ''.replace, split$ = ''.split;
+    replace$.call(x, /r/, '');
+    split$.call(y, "s");
 
     $ coco -pe '({} - /\w/g) / " "'
     [ '[', ']' ]
 
 
 ## Literal
+
+### hyphened identifiers `is-array`
+Hyphened alphabets are allowed within an identifier in place of their upper case representations.
+
+    $ coco -bce 'is-array'
+    isArray;
+
+    $ coco -pe 'Array.is-array []'
+    true
 
 ### undefined/no-op literal `void`
 A literal that compiles to an `undefined` value.
@@ -981,7 +1030,7 @@ A literal that compiles to an `undefined` value.
       (void, a) -> void
       [,,]
 
-    (function(__arg, a){});
+    (function(arg$, a){});
     [void 8, void 8];
 
 - Simply ignored when on top-level or `return`ed.
@@ -1011,8 +1060,8 @@ Sugar for a bracketted list of strings, either as an array or indexer.
 Property names within object literals can be dynamically set using parentheses or interpolated strings.
 
     $ coco -bce 'o = {(paren): 1, "str#ing": 2, (shorthand = 3)}'
-    var shorthand, o, __ref, __ref2;
-    o = (__ref = {}, __ref[paren] = 1, __ref["str" + ing] = 2, __ref[__ref2 = shorthand = 3] = __ref2, __ref);
+    var shorthand, o, ref$, ref2$;
+    o = (ref$ = {}, ref$[paren] = 1, ref$["str" + ing] = 2, ref$[ref2$ = shorthand = 3] = ref2$, ref$);
 
 ### object splat `{...o}`
 Mixes an object's own properties into the created object.
@@ -1024,14 +1073,14 @@ Mixes an object's own properties into the created object.
         ...: b
         ...: c
 
-    var poq, abc, __ref;
-    poq = (__ref = {
+    var poq, abc, ref$;
+    poq = (ref$ = {
       p: p
-    }, __import(__ref, o), __ref.q = q, __ref);
-    abc = (__ref = {
+    }, import$(ref$, o), ref$.q = q, ref$);
+    abc = (ref$ = {
       a: true
-    }, __import(__ref, b), __import(__ref, c));
-    function __import(obj, src){
+    }, import$(ref$, b), import$(ref$, c));
+    function import$(obj, src){
       var own = {}.hasOwnProperty;
       for (var key in src) if (own.call(src, key)) obj[key] = src[key];
       return obj;
@@ -1092,8 +1141,8 @@ Some operators (`:` `=` `:=` `<<<` `<<<<` `return` `throw` `!` `~` `delete` `typ
     list = [1, 2];
     atom = 3;
 
-### listing `* x, y`
-Leading asterisk denotes an expression or array of expressions (thanks to [implicit array](#implicit_array)).
+### listar `* x, y`
+Leading star denotes an expression or array of expressions (thanks to [implicit array](#implicit_array)).
 
     $ coco -bcs
       points =
@@ -1117,7 +1166,7 @@ Leading asterisk denotes an expression or array of expressions (thanks to [impli
 
     [ [ 0, 1 ], 2 ]
 
-This is a sugar over an empty assignment taking an implicit block; the last example is same as writing:
+This is simply an alias to `[] = =>` (empty assignment taking a block arrow). The last example is same as writing:
 
     [] =
       [] =
@@ -1316,4 +1365,3 @@ Works just as JS with no propagation to compilation.
 
 - `-aj`: Serializes the AST in JSON.
 - `-cj`: Evaluates input, then prints the result in JSON.
-
