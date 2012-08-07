@@ -1204,6 +1204,12 @@ Variables can be interpolated brace-free.
     $ coco -bce '"(#id)"'
     "(" + id + ")";
 
+### unjoined interpolation `%"#x #y"`
+Prefixing `%` to an interpolated string gives you the raw parts as array.
+
+    $ coco -bce '%"#x #y"'
+    [x, " ", y];
+
 
 ## Miscellaneous
 
