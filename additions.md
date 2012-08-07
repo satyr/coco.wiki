@@ -750,6 +750,23 @@ Incidentally this is pretty similar to [Go's `switch`](http://code.google.com/p/
       break if c()
       d()
 
+### auto-`catch`
+
+    $ coco -bce 'try x catch throw e'
+
+    var e;
+    try {
+      x;
+    } catch (e$) {
+      e = e$;
+      throw e;
+    }
+
+The catchee:
+
+- can be omitted and defaults to `e`.
+- is function-scoped. See [coffee#2422](https://github.com/jashkenas/coffee-script/issues/2422).
+
 ### anaphoric if/while/switch-case `that`
 Each `that` in those blocks implicitly refers to the condition value.
 
