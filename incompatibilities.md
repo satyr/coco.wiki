@@ -27,6 +27,12 @@
 - Block comment is `/* */` rather than _### ###_.
 - Heregex is `// //` rather than _/// ///_.
 - No implicit call against blocks starting with an impilcit object. (Use `do` instead).
+- Function call with an object literal requires a `do` or explicit braces:
+  ```coco
+  array.push do
+    a: 1
+    b: 2
+  ```
 
 ## other
 - CLIs are named __coco__ and __coke__ (to coexist with _coffee_ and _cake_).
