@@ -32,6 +32,7 @@
     a: 1
     b: 2
   ```
+- `a-b` desugars to `aB` instead of `a - b`
 
 ## other
 - CLIs are named __coco__ and __coke__ (to coexist with _coffee_ and _cake_).
