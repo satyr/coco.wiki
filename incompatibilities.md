@@ -26,8 +26,7 @@
 - The range syntax (_x..y_) is removed.
 - Block comment is `/* */` rather than _### ###_.
 - Heregex is `// //` rather than _/// ///_.
-- No implicit call against blocks starting with an impilcit object. (Use `do` instead).
-- Function call with an object literal requires a `do` or explicit braces:
+- No implicit call against blocks starting with an implicit object. Use `do` instead:
   ```coco
   array.push do
     a: 1
