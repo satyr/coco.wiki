@@ -15,7 +15,7 @@ Assigns to an existing variable without declaring a new one.
     $ coco -ce 'x := 0'
     assignment to undeclared variable "x" on line 1
 
-This is essential because (unlike CoffeeScript) our `=` always declares the variable in current scope.
+This is [essential](http://www.python.org/dev/peps/pep-3104/) because (unlike CoffeeScript) our `=` always declares the variable in current scope.
 
 Normal compound assignments can be desugared using this operator: `a += 1` <=> `a := a + 1`
 
