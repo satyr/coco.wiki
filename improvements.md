@@ -97,7 +97,7 @@ r = (function() {
 $ coco -bce 'r = for k in o then arguments'
 var k, r, __res, __i, __ref, __len;
 __res = [];
-for (__i = 0, __len = (__ref = o).length; __i < __len; ++__i) {
+for (__i = 0, __len = (__ref = o).length; __i &lt; __len; ++__i) {
   k = __ref[__i];
   __res.push(arguments);
 }
