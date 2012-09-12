@@ -49,7 +49,12 @@ http://brehaut.net/blog/2011/coffeescript_comprehensions
     1
 
     $ coffee -e 'console.log i for i in [3..1] by 1'
-    
+
+    $ coffee -e 'console.log i for i in ([3..1]) by 1'
+    3
+    2
+    1
+
     $ coffee -e 'console.log i for i in [3..1] by (1)'
     3
     4
