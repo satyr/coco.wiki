@@ -568,6 +568,9 @@ When a `super` starts an access/call chain, the next call auto-passes current `t
     $ coco -bce 'super.classMethod!'
     superclass.classMethod.call(this);
 
+    $ coco -bce 'super::anotherMethod!'
+    superclass.prototype.anotherMethod.call(this);
+
 #### mixins `implements M, N`
 You can specify mixin objects to be merged into `prototype` at the tail of `class` line.
 
