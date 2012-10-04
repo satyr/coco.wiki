@@ -34,6 +34,7 @@
   ```
 - `a-b` desugars to `aB` instead of `a - b`
 - `"#variable" === '' + variable` instead of `"#variable" === '#variable'`
+- in a class constructor, omit `constructor:`.
 
 ## other
 - CLIs are named __coco__ and __coke__ (to coexist with _coffee_ and _cake_).
