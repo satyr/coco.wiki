@@ -1,3 +1,5 @@
+See [[additions]] for incompatibilities caused by additional features.
+
 ## behavior
 - `=` to a variable declares it on the _current_ scope. Use `:=` to modify ones on upper scopes.
 - `===`/`!==`/`==`/`!=` each compiles as is.
