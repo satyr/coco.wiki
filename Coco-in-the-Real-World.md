@@ -17,3 +17,7 @@ Help spread the word about Coco, post a link to your project here to prove that 
 ### Client-Side
 
 * [Rooibos](https://github.com/adrusi/Rooibos): fully client side framework for making desktop-class web applications. Uses Coco with a few minor additions as the programming language foundation.
+
+### Both
+
+* [Groove Basin](https://github.com/superjoe30/groovebasin): Web-based music player built on mpd, with a user interface inspired by Amarok 1.4.
