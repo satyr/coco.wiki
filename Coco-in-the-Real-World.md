@@ -13,6 +13,7 @@ Help spread the word about Coco, post a link to your project here to prove that 
 ### Server-Side
 
 * [JinJS](https://github.com/ravelsoft/node-jinjs): Templating language closely mimicking Jinja (itself close to Django's templates), or Twig for PHP. Compiles to javascript, can embed the resulting templates in the browser, and is freaking fast in terms of execution.
+* [mutagen.js](https://github.com/thejoshwolfe/mutagen.js): Wraps mutagen for use in node.js applications. Mutagen is a robust audio tag editing library.
 
 ### Client-Side
 
