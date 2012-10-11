@@ -1235,14 +1235,6 @@ Same as `.source`, but on compile time. Useful for building large regexes piece 
     '\\\\';
     '\\b' + word + '\\b';
 
-### literal debugger `(debugger)`
-`debugger` works as literal rather than statement, allowing you to suspend anywhere. The return value is `undefined`.
-
-    $ coco -bce 'f() or debugger'
-    f() || (function(){
-      debugger;
-    }());
-
 ### arguments shorthand `@@`
 
     $ coco -bce '@@0 @@'
