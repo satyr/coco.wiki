@@ -314,14 +314,16 @@ Sugar for `()`.
 
 ### [IIFE](http://benalman.com/news/2010/11/immediately-invoked-function-expression/) sugars
 
-#### with arguments `let a = b then ...`
+#### with arguments `let this = a, b = c then ...`
 
-Short for the idiom `(function(a){...}.call(this, b))`.
+Short for the JS idiom `(function(c){...}.call(a, b))`.
 
     $ coco -bcs
-      # syntax: "let" Assignments? Block
-      let (a = b)
-        assert a is b
+      # syntax: "let" ThisAssignment? Assignments* Block
+      let (this = a, b = c)
+        'use strict'
+        assert @ is a
+        assert b is c
 
       r = let      # short for `let ()`
         let c, @d  # short for `let (c = c, d = @d)`
@@ -336,24 +338,6 @@ Short for the idiom `(function(a){...}.call(this, b))`.
         return c + d;
       }.call(this, c, this.d));
     }.call(this));
-
-#### with context `with x then ...`
-
-Short for the idiom `(function(){...}.call(x))`.
-
-    $ coco -bcs
-      # syntax: "with" Expression Block
-      xhr = with new XMLHttpRequest
-        @open \GET \data
-        @send null
-        this
-
-    var xhr;
-    xhr = (function(){
-      this.open('GET', 'data');
-      this.send(null);
-      return this;
-    }.call(new XMLHttpRequest));
 
 #### with new context `new then ...`
 
@@ -528,12 +512,14 @@ In short,
 
 desugars roughly to
 
-    C = do ->
+    C = let superclass = P
       function C
         /* constructor */
       C.displayName = 'C'
-      with {prototype} = constructor = C extends superclass = P
-        prototype import {'properties'}
+      C extends P
+      {prototype} = constructor = C
+      let this = C
+        prototype <<< {'properties'}
         ...
       C
 
@@ -765,10 +751,14 @@ Incidentally this is pretty similar to [Go's `switch`](http://code.google.com/p/
       throw e;
     }
 
+    $ coco -pe 'try throw 0 catch'
+    0
+
 The catchee:
 
 - can be omitted and defaults to `e`.
 - is function-scoped. See [coffee#2422](https://github.com/jashkenas/coffee-script/issues/2422).
+- is returned when the body is empty.
 
 ### anaphoric if/while/switch-case `that`
 Each `that` in those blocks implicitly refers to the condition value.
@@ -836,23 +826,6 @@ Labeling a function (literal, IIFE sugar, or backcall) gives it a name instead o
         return f(function h(){});
       }.call(this));
     });
-
-### cascade `a then &b`
-Top-level expression can be refered to as `&` from within a block following it.
-
-    $ coco -bcs
-      btn = document.createElement 'button'
-        &textContent = 'Run'
-        &style
-          &border-width = '3px'
-          &font-weight  = 'bold'
-
-    var x$, btn, y$;
-    x$ = btn = document.createElement('button');
-    x$.textContent = 'Run';
-    y$ = x$.style;
-    y$.borderWidth = '3px';
-    y$.fontWeight = 'bold';
 
 
 ## Operator
@@ -971,15 +944,6 @@ Unary operators affect each item when applied to an array literal.
     this.inverts = [~a, ~b];
     ++player['str'], ++player['def'];
 
-### pipe `|>`
-A binary operator that assigns left operand to `_`, then evaluates right.
-
-    $ coco -bce 'f x |> _+_ |> g _'
-    var _;
-    _ = f(x);
-    _ = _ + _;
-    g(_);
-
 ### block arrow `=>`
 Introduces a block, setting the indentation level to the start of the next token.
 
@@ -1066,6 +1030,8 @@ Simple strings without whitespace can be written by prefixing a backslash rather
 Note that closing symbols (`)` `]` `}` `,` `;`) are disallowed after the first character, so that you can naturally write:
 
     prompt(\?, \!)
+
+- Syntax borrowed from Clojure's character literal.
 
 ### quoted words `<[ q w ]>`
 Sugar for a bracketted list of strings, either as an array or indexer.
@@ -1212,10 +1178,15 @@ Expands to comma separated characters or numbers.
     $ coco -bce
       # syntax: CharOrNum ("to"|"til") CharOrNum ("by" Num)?
       [\A to \C]
-      f 1 til 10 by 2
+      {98 to 97}
+      f -3 til 4 by 2
 
     ["A", "B", "C"];
-    f(1, 3, 5, 7, 9);
+    ({
+      98: 98,
+      97: 97
+    });
+    f(-3, -1, 1, 3);
 
 ### heregex dynamic flag `//#x//?`
 
@@ -1315,6 +1286,61 @@ Works just as JS with no propagation to compilation.
     $ coco -bce 'f /* implicit call */ x'
     f(x);
 
+### Reference `&`
+Special variable available in following constructions.
+
+#### pipe `|>`
+Binary operator that sets `&` to the left operand, then returns right.
+
+    $ coco -bce 'f x |> & + & |> g &'
+    var x$;
+    x$ = f(x);
+    x$ = x$ + x$;
+    g(x$);
+
+- Closes implicit call.
+- Has lowest precedence, same as post-`if` etc.
+
+#### map `for xs => ...`
+Iterates over array-like target setting `&` to each value.
+
+    $ coco -pe 'for process.argv => ~&' 1 2
+
+#### tap `with x => ...`
+Sets `&` to target, runs block, then returns the target value.
+
+    $ coco -bcs
+      # syntax: "with" Expression Block
+      xhr = with new XMLHttpRequest
+        &open \GET \data
+        &send null
+
+    var xhr, x$;
+    xhr = (x$ = new XMLHttpRequest, x$.open('GET', 'data'), x$.send(null), x$);
+
+- Analogue to Common Lisp's _anaphoric-prog1_, Ruby's _Object#tap_, Io's _Object do_, etc.
+
+##### cascade `o => &p`
+The `with` keyword is optional on top level. This form requires at least one `&` within the block.
+
+    $ coco -bcs
+      document.createElement \button
+        &textContent = 'Run'
+        &style
+          &border-width = '3px'
+          &font-weight  = 'bold'
+
+    var x$, y$;
+    x$ = document.createElement('button');
+    x$.textContent = 'Run';
+    y$ = x$.style;
+    y$.borderWidth = '3px';
+    y$.fontWeight = 'bold';
+
+    $ coco -e 'a => b'
+    SyntaxError: unreferred cascadee on line 1
+
+
 ## CLI
 
 ### compiled code in stack trace
@@ -1345,13 +1371,13 @@ Works just as JS with no propagation to compilation.
 ### interactive compilation
 
     $ coco -icb
-    coco -cb> with document.body
-    .........   @style.color = \purple
-    .........   @textCentent = \rose
-    (function(){
-      this.style.color = 'purple';
-      this.textCentent = 'rose';
-    }.call(document.body));
+    coco -cb> document.body
+    .........   &style.color = \purple
+    .........   &textContent = \rose
+    var x$;
+    x$ = document.body;
+    x$.style.color = 'purple';
+    x$.textContent = 'rose';
     coco -cb>
 
 ### JSON output
