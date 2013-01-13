@@ -113,7 +113,7 @@ default go work
     @disabled = yes
 ).call document.getElementById 'page'
 </pre></td><td><pre>
-with document.getElementById \page
+let this = document.getElementById \page
   if /\d+/exec location.hash
     @value = that.0
     @focus!
