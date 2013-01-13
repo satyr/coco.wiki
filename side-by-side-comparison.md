@@ -29,15 +29,6 @@ pythagorases =
       h = (a*a + b*b) ** 0.5
       [a, b, h] unless h % 1
 </pre></td></tr><tr><td><pre>
-mixin = (objects...) ->
-  for obj in objects
-    @[key] = val for own key, val of obj      
-  this
-</pre></td><td><pre>
-mixin = (...objects) ->
-  import obj for obj of objects  
-  this
-</pre></td></tr><tr><td><pre>
 for filename, index in ['head', 'body', 'tail']
   do (filename, index, timestamp = new Date) =>
     fs.readFile filename, (err, contents) =>
@@ -47,6 +38,15 @@ for filename, index of &lt;[ head body tail ]>
   let timestamp = new Date
     err, contents &lt;~ fs.readFile filename
     @compile filename, index, contents, timestamp
+</pre></td></tr><tr><td><pre>
+mixin = (objects...) ->
+  for obj in objects
+    @[key] = val for own key, val of obj
+  this
+</pre></td><td><pre>
+mixin = (...objects) ->
+  for objects => @ <<< &
+  this
 </pre></td></tr><tr><td><pre>
 loop
   node = node.parentNode
