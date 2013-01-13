@@ -45,7 +45,7 @@ mixin = (objects...) ->
   this
 </pre></td><td><pre>
 mixin = (...objects) ->
-  for objects => @ <<< &
+  for objects => @ &lt;&lt;&lt; &
   this
 </pre></td></tr><tr><td><pre>
 loop
