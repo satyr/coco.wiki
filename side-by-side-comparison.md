@@ -174,7 +174,7 @@ biggest = if a > b then a else b
 </pre></td><td><pre>
 biggest = a >? b
 </pre></td></tr><tr><td><pre>
-pages = root?.com?.github?.satyr ? []
+pages = ((root.com ||= {}).github ||= {}).satyr ||= []
 </pre></td><td><pre>
 pages = root@com@github@@satyr
 </pre></td></tr><tr><td><pre>
