@@ -2,18 +2,19 @@
 <th><big><center>CoffeeScript</center></big></th>
 <th><big><center>Coco        </center></big></th></tr><tr><td><pre>
 last = (a) -> a[a.length-1]
+# Workaround the lack of `function` and `==`.
 class equals
-  constructor: (args...) -> return args[0] is args[1]
+  constructor: (x, y) -> return `x == y`
 </pre></td><td><pre>
 last = -> it[*-1]
 function equals
-  @@0 === @@1
+  @@0 == @@1
 </pre></td></tr><tr><td><pre>
-$('.account')[1...-1]
+$('.account')
   .addClass('active')
   .show 'slow'
 </pre></td><td><pre>
-$ \.account .slice 1, -1
+$ \.account
   .addClass \active
   .show \slow
 </pre></td></tr><tr><td><pre>
