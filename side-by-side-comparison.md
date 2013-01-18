@@ -3,7 +3,7 @@
 <th><big><center>Coco        </center></big></th></tr><tr><td><pre>
 last = (a) -> a[a.length-1]
 class equals
-  constructor: (args...) -> return args[0] is args[1]
+  constructor: (args...) -> args[0] is args[1]
 </pre></td><td><pre>
 last = -> it[*-1]
 function equals
