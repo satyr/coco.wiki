@@ -3,13 +3,13 @@
 <th><big><center>Coco        </center></big></th></tr><tr><td><pre>
 last = (a) -> a[a.length-1]
 class equals
-  constructor: -> return `arguments[0] == arguments[1]`
+  constructor: (args...) -> return args[0] is args[1]
 </pre></td><td><pre>
 last = -> it[*-1]
 function equals
-  @@0 == @@1
+  @@0 === @@1
 </pre></td></tr><tr><td><pre>
-$('.account').slice(1, -1)
+$('.account')[1...-1]
   .addClass('active')
   .show 'slow'
 </pre></td><td><pre>
@@ -174,7 +174,7 @@ biggest = if a > b then a else b
 </pre></td><td><pre>
 biggest = a >? b
 </pre></td></tr><tr><td><pre>
-pages = ((root.com ||= {}).github ||= {}).satyr ||= []
+pages = root?.com?.github?.satyr ? []
 </pre></td><td><pre>
 pages = root@com@github@@satyr
 </pre></td></tr><tr><td><pre>
