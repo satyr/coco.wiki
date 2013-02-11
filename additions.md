@@ -86,18 +86,6 @@ You can provide a name to a destructuring pattern, which will be used for the in
 Performs assignment only when the right-hand-side value exists.
 
     $ coco -bcs
-      a = 2
-      
-      a = 4 / <>
-
-    var a;
-    a = 2;
-    a = 4 / a;
-
-### lef (left-hand-side reference)
-Returns the left-hand-side reference (also interpolated)
-
-    $ coco -bcs
       [, left, rite]? = /(\w+)\s*=\s*(\w+)/exec input
       ({when, where}?) -> go where, when
 
@@ -105,6 +93,18 @@ Returns the left-hand-side reference (also interpolated)
     if ((ref$ = /(\w+)\s*=\s*(\w+)/.exec(input)) != null) {
       left = ref$[1], rite = ref$[2];
     }
+
+### lef `<>`
+References the left-hand-side of nearest assignment, letting you build your own compound assignments.
+
+    $ coco -bcs
+      document.querySelector('#wrapme').textContent = "(#<>)"
+
+    var ref$;
+    (ref$ = document.querySelector('#wrapme')).textContent = "(" + ref$.textContent + ")";
+
+- Does not cross-scope. E.g. `f = -> <>` is invalid.
+- Stands for _left reference_.
 
 ### explicit variable declarations
 #### constant `const x = 0`
@@ -1258,6 +1258,8 @@ Variables can be interpolated brace-free.
 
     $ coco -bce '"(#id)"'
     "(" + id + ")";
+
+- Includes special variables, namely `this`, `@`, `&`, and `<>`.
 
 ### unjoined interpolation `%"#x #y"`
 Prefixing `%` to an interpolated string gives you the raw parts as array.
