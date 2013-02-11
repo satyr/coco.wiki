@@ -86,6 +86,18 @@ You can provide a name to a destructuring pattern, which will be used for the in
 Performs assignment only when the right-hand-side value exists.
 
     $ coco -bcs
+      a = 2
+      
+      a = 4 / <>
+
+    var a;
+    a = 2;
+    a = 4 / a;
+
+### lef (left-hand-side reference)
+Returns the left-hand-side reference (also interpolated)
+
+    $ coco -bcs
       [, left, rite]? = /(\w+)\s*=\s*(\w+)/exec input
       ({when, where}?) -> go where, when
 
@@ -93,13 +105,6 @@ Performs assignment only when the right-hand-side value exists.
     if ((ref$ = /(\w+)\s*=\s*(\w+)/.exec(input)) != null) {
       left = ref$[1], rite = ref$[2];
     }
-    (function(arg$){
-      var when, where;
-      if (arg$ != null) {
-        when = arg$.when, where = arg$.where;
-      }
-      return go(where, when);
-    });
 
 ### explicit variable declarations
 #### constant `const x = 0`
