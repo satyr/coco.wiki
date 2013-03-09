@@ -611,6 +611,7 @@ A generic way to loop within certain numeric ranges.
 
 #### scoped
 
+##### IIFE infusion
 IIFE sugars (`let`/`with`/`new`) within `for` body automatically capture the loop variables.
 
     $ coco -s
@@ -630,6 +631,20 @@ IIFE sugars (`let`/`with`/`new`) within `for` body automatically capture the loo
     function fn$(k){
       say(k);
     }
+
+##### `for`-`let`
+A tighter version of `for`-`then`-`let`, keeping the loop variables local to the inner scope.
+
+    $ coco -s
+      n = 42
+      for let n to 2
+        process.on \exit -> console.log n
+      console.log n
+
+    42
+    0
+    1
+    2
 
 #### postconditional <a name="postcondition_loop" href="#postcondition_loop">_</a>
 
@@ -807,6 +822,22 @@ Each `that` in those blocks implicitly refers to the condition value.
     case !(that = e):
       that;
     }
+
+### cond `if => a then b else c`
+An alternative syntax for chained `if`-`else`s, reminiscent of Arc's _if_, Clojure's _cond_ etc.
+
+    $ coco -bcs
+      # syntax: IF INDENT (Condition Block)+ (ELSE Block)? DEDENT
+      r = if
+        a
+          b
+        c then d
+        else
+          e
+    var r;
+    r = a
+      ? b
+      : c ? d : e;
 
 ### labels `:label`
 
@@ -1324,7 +1355,7 @@ Binary operator that sets `&` to the left operand, then returns right.
     g(x$);
 
 - Closes implicit call.
-- Has lowest precedence, same as post-`if` etc.
+- Has the lowest precedence, even lower than post-`if` etc.
 
 #### map `for xs => ...`
 Iterates over array-like target setting `&` to each value.
