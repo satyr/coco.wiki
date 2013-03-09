@@ -696,24 +696,6 @@ Sugar for `while true`.
     $ coco -bce 'continue for ever'
     for (;;) {}
 
-### `if`-block
-
-    $ coco -bcs
-      if
-        false
-          ok false
-        else
-          unless
-            true  => ok false
-
-    if (false) {
-      ok(false);
-    } else {
-      if (!true) {
-        ok(false);
-      }
-    }
-
 ### switching `switch` `case` `default`
 `switch` (as in JS) with multiple conditions and auto `break` insertions.
 
