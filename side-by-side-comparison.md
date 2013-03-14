@@ -81,7 +81,7 @@ exports.Cat = class Cat extends Animal
   play: -> setInterval @meow, @constructor.interval
   bark: -> throw Error 'unimplemented'
 </pre></td><td><pre>
-class exports.Cat extends Animal
+export class Cat extends Animal
   (@name) ->
     super ...
     @meowed = 0
