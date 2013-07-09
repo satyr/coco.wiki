@@ -11,8 +11,8 @@ See [[additions]] for incompatibilities caused by additional features.
 
 ## keyword
 - The roles of `in` and `of` have been swapped to keep the JS semantics.
-- _yes_/_no_/_on_/_off_ are unreserved. Define your own or just use `true`/`false`.
-- `switch`-`case`-`default` replaces `switch`-_when_-`else`.
+- _yes_/ _no_ / _on_ / _off_ are unreserved. Define your own or just use `true`/`false`.
+- `switch`-`case`-`default` replaces `switch`- _when_ -`else`.
 - `for ever` replaces _loop_.
 - `is not` replaces _isnt_.
 - `void` replaces _undefined_.
@@ -25,15 +25,16 @@ See [[additions]] for incompatibilities caused by additional features.
 - `()` is always a call; allowing `f ()`, disallowing `() ->`.
 - `...` is prefix as per [harmony:spread](http://wiki.ecmascript.org/doku.php?id=harmony:spread).
 - `and`/`or` and spaced `.`/`?.` close implicit calls. `f a .g b or h c` means `f(a).g(b) || h(c)`.
-- The range syntax (_x..y_) is removed.
-- Block comment is `/* */` rather than _### ###_.
+- The range syntax ( _x..y_ ) is removed.
+- Block comment is `/* */` rather than _### ###_ .
 - Heregex is `// //` rather than _/// ///_.
 - No implicit call against blocks starting with an implicit object. Use `do` instead:
-  ```coco
-  array.push do
-    a: 1
-    b: 2
-  ```
+```coco
+array.push do
+	a: 1
+	b: 2
+```
+
 - `a-b` desugars to `aB` instead of `a - b`
 - `"#variable" === '' + variable` instead of `"#variable" === '#variable'`
 - in a class constructor, omit `constructor:`.
