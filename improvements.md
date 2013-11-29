@@ -1,7 +1,3 @@
-```javascript
-    function() { console.log('hi'); }
-```
-
 ## Size / Speed
 <table>
 <tr>
