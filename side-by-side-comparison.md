@@ -35,8 +35,8 @@ for filename, index in ['head', 'body', 'tail']
     fs.readFile filename, (err, contents) =>
       @compile filename, index, contents, timestamp
 </pre></td><td><pre>
-for filename, index of &lt;[ head body tail ]>
-  let filename, index, timestamp = new Date
+for let filename, index of &lt;[ head body tail ]>
+  let timestamp = new Date
     err, contents &lt;~ fs.readFile filename
     @compile filename, index, contents, timestamp
 </pre></td></tr><tr><td><pre>
