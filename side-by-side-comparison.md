@@ -2,11 +2,12 @@
 <th><big><center>CoffeeScript</center></big></th>
 <th><big><center>Coco        </center></big></th></tr><tr><td><pre>
 last = (a) -> a[a.length-1]
-# Workaround the lack of `function` and `==`.
+</pre></td><td><pre>
+last = -> it[*-1]
+</pre></td></tr><tr><td><pre>
 class equals
   constructor: (x, y) -> return `x == y`
 </pre></td><td><pre>
-last = -> it[*-1]
 function equals
   @@0 == @@1
 </pre></td></tr><tr><td><pre>
@@ -18,27 +19,27 @@ $ \.account
   .addClass \active
   .show \slow
 </pre></td></tr><tr><td><pre>
-pythagorases = []
+pythagoras = []
 for a in [9..1]
   for b in [a...99] by 1
-    h = Math.sqrt a*a + b*b
-    pythagorases.push [a, b, h] unless h % 1
+    h = (a*a + b*b) ** 0.5
+    pythagoras.push [a, b, h] unless h % 1
 </pre></td><td><pre>
-pythagorases =
+pythagoras =
   for a from 9 to 1 by -1
     for b from a til 99
       h = (a*a + b*b) ** 0.5
       [a, b, h] unless h % 1
 </pre></td></tr><tr><td><pre>
-for filename, index in ['head', 'body', 'tail']
-  do (filename, index, timestamp = new Date) =>
-    fs.readFile filename, (err, contents) =>
-      @compile filename, index, contents, timestamp
+for file, index in ['head', 'body', 'tail']
+  do (file, index, time = new Date) =>
+    fs.readFile file, (err, contents) =>
+      @compile file, index, contents, time
 </pre></td><td><pre>
-for let filename, index of &lt;[ head body tail ]>
-  let timestamp = new Date
-    err, contents &lt;~ fs.readFile filename
-    @compile filename, index, contents, timestamp
+for let file, index of &lt;[head body tail]>
+  let time = new Date
+    err, contents &lt;~ fs.readFile file
+    @compile file, index, contents, time
 </pre></td></tr><tr><td><pre>
 mixin = (objects...) ->
   for obj in objects
@@ -78,7 +79,8 @@ exports.Cat = class Cat extends Animal
     @meowed = 0
   @interval: 5000
   meow: => ++@meowed
-  play: -> setInterval @meow, @constructor.interval
+  play: -> setInterval @meow,
+      @constructor.interval
   bark: -> throw Error 'unimplemented'
 </pre></td><td><pre>
 export class Cat extends Animal
@@ -129,9 +131,9 @@ let this = document.getElementById \page
  * Released under the MIT License
  */
 </pre></td></tr><tr><td><pre>
-RegExp /// he (re){1,2} gex ///.source, flag
+RegExp ///he (re){1,2} gex///.source, flag
 </pre></td><td><pre>
-// he (re){1,2} gex #flag //?
+//he (re){1,2} gex #flag//?
 </pre></td></tr><tr><td><pre>
 dicts = [
   I2: [
@@ -175,13 +177,13 @@ biggest = if a > b then a else b
 </pre></td><td><pre>
 biggest = a >? b
 </pre></td></tr><tr><td><pre>
-pages = ((root.com ||= {}).github ||= {}).satyr ||= []
+pages = (com.github ||= {}).satyr ||= []
 </pre></td><td><pre>
-pages = root@com@github@@satyr
+pages = com@github@@satyr
 </pre></td></tr><tr><td><pre>
-options = clearStyle: true, collapsible: true, active: false
+options = collapsible: true, active: false
 </pre></td><td><pre>
-options = {+clearStyle, +collapsible, -active}
+options = {+collapsible, -active}
 </pre></td></tr><tr><td><pre>
 rotate = (point) ->
   if 0 of point
