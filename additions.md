@@ -335,9 +335,11 @@ Short for the JS idiom `(function(c){...}.call(a, b))`.
           c + d
 
     var r;
-    (function(a){
-      assert(a === b);
-    }.call(this, b));
+    (function(b){
+      'use strict';
+      assert(this === a);
+      assert(b === c);
+    }.call(a, c));
     r = (function(){
       return (function(c, d){
         return c + d;
