@@ -348,7 +348,7 @@ Short for the JS idiom `(function(c){...}.call(a, b))`.
 
 #### with new context `new then ...`
 
-Short for `new ->`, saving precious two key strokes.
+Short for `new ->`, saving precious three key strokes.
 
     $ coco -bcs
       point = new
