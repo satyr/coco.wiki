@@ -613,27 +613,6 @@ A generic way to loop within certain numeric ranges.
 
 #### scoped
 
-##### IIFE infusion
-IIFE sugars (`let`/`with`/`new`) within `for` body automatically capture the loop variables.
-
-    $ coco -s
-      fs = for i til 3
-        let then -> console.log i
-      fs.forEach -> do it
-
-    0
-    1
-    2
-
-    $ coco -bce 'for k in o then new -> say k'
-    var k;
-    for (k in o) {
-      new fn$(k);
-    }
-    function fn$(k){
-      say(k);
-    }
-
 ##### `for`-`let`
 A tighter version of `for`-`then`-`let`, keeping the loop variables local to the inner scope.
 
