@@ -123,13 +123,17 @@ let this = document.getElementById \page
   else
     @disabled = true
 </pre></td></tr><tr><td><pre>
+```
 ###
  * Released under the MIT License
  ###
+```
 </pre></td><td><pre>
+```
 /*
  * Released under the MIT License
  */
+```
 </pre></td></tr><tr><td><pre>
 RegExp ///he (re){1,2} gex///.source, flag
 </pre></td><td><pre>
@@ -145,12 +149,14 @@ dicts = [
 ]
 assert dicts[1]['baz qux'] is 2
 </pre></td><td><pre>
+```
 dicts =
   * I2:
     * 1 0
     * 0 1
   * 'baz qux': 2
 assert dicts.1.'baz qux' is 2
+```
 </pre></td></tr><tr><td><pre>
 child = new class extends prototype: parent
 child.x = 6
